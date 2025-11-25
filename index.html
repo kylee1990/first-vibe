@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>척 노리스 랜덤 농담 생성기</title>
+  <style>
+    :root {
+      color-scheme: light;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1rem;
+      font-family: "Pretendard", "Noto Sans KR", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, #ffffff, #e2e8f0);
+      color: #0f172a;
+    }
+
+    .joke-app {
+      width: min(560px, 100%);
+      padding: 2.75rem 3rem;
+      border-radius: 1.85rem;
+      background: rgba(255, 255, 255, 0.8);
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      box-shadow:
+        0 30px 70px rgba(15, 23, 42, 0.18),
+        inset 0 1px 0 rgba(255, 255, 255, 0.8);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+    }
+
+    .title {
+      margin: 0 0 1rem;
+      font-size: 1.9rem;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    .subtitle {
+      margin: 0 0 2.25rem;
+      font-size: 1rem;
+      color: #6b7280;
+    }
+
+    .joke-text {
+      font-size: 1.25rem;
+      line-height: 1.7;
+      font-weight: 600;
+      color: #111827;
+      margin: 0;
+      min-height: 5.5rem;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-top: 2.25rem;
+    }
+
+    .joke-button {
+      border: none;
+      border-radius: 999px;
+      padding: 0.95rem 2.7rem;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #fff;
+      background: linear-gradient(135deg, #f97316, #fb923c);
+      cursor: pointer;
+      box-shadow: 0 15px 30px rgba(249, 115, 22, 0.35);
+      transition: transform 160ms ease, box-shadow 160ms ease, opacity 160ms ease;
+      white-space: nowrap;
+    }
+
+    .joke-button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 18px 36px rgba(249, 115, 22, 0.4);
+    }
+
+    .joke-button:active {
+      transform: translateY(1px);
+      box-shadow: 0 11px 22px rgba(249, 115, 22, 0.3);
+    }
+
+    .joke-button:disabled {
+      cursor: progress;
+      opacity: 0.7;
+      transform: none;
+      box-shadow: none;
+    }
+
+    .status {
+      flex: 1;
+      font-size: 0.95rem;
+      color: #6b7280;
+      text-align: right;
+      min-height: 1.3rem;
+    }
+
+    @media (max-width: 640px) {
+      .joke-app {
+        padding: 2rem 1.75rem;
+      }
+
+      .controls {
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .status {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <noscript>
+    이 페이지를 올바르게 사용하려면 자바스크립트를 활성화해주세요.
+  </noscript>
+
+  <main class="joke-app" role="region" aria-live="polite" aria-label="척 노리스 랜덤 농담 생성기">
+    <h1 class="title">척 노리스 농담</h1>
+    <p class="subtitle">버튼을 눌러 전설의 농담을 랜덤으로 받아보세요.</p>
+    <p class="joke-text" id="joke-text">아래 버튼을 눌러 첫 번째 농담을 만나보세요.</p>
+
+    <div class="controls">
+      <button class="joke-button" type="button" id="joke-button">랜덤 농담 받기</button>
+      <p class="status" id="status" aria-live="assertive"></p>
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const API_URL = "https://api.chucknorris.io/jokes/random";
+
+      const jokeTextEl = document.getElementById("joke-text");
+      const statusEl = document.getElementById("status");
+      const buttonEl = document.getElementById("joke-button");
+
+      const setLoading = (isLoading) => {
+        buttonEl.disabled = isLoading;
+        statusEl.textContent = isLoading ? "농담을 불러오는 중입니다..." : "";
+      };
+
+      const renderJoke = (text) => {
+        jokeTextEl.textContent = text;
+      };
+
+      const renderError = () => {
+        statusEl.textContent = "농담을 불러오지 못했어요. 잠시 후 다시 시도해 주세요.";
+      };
+
+      const fetchJoke = async () => {
+        setLoading(true);
+        try {
+          const response = await fetch(API_URL, { cache: "no-store" });
+          if (!response.ok) {
+            throw new Error("Failed to fetch joke");
+          }
+          const data = await response.json();
+          renderJoke(data.value);
+          statusEl.textContent = "";
+        } catch (error) {
+          console.error(error);
+          renderError();
+        } finally {
+          setLoading(false);
+        }
+      };
+
+      buttonEl.addEventListener("click", fetchJoke);
+    })();
+  </script>
+</body>
+</html>
+
